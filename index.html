@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MediTrack Pro — Healthcare Admin Dashboard</title>
+
+<!-- Modern Fonts for SaaS -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Poppins:wght@600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<!-- Font Awesome Icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+<!-- Styles -->
+<link rel="stylesheet" href="css/style.css">
+
+<!-- CDN Libraries -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body>
+
+<div class="mobile-overlay" id="mobileOverlay" style="pointer-events:none;opacity:0;visibility:hidden;"></div>
+
+<!-- LOADING OVERLAY -->
+<div id="loadingOverlay">
+  <div class="loading-logo"><img src="logo.jpeg" alt="MediTrack" style="width:48px;height:48px;border-radius:12px;margin-right:12px;">Medi<span>Track</span> Pro</div>
+</div>
+
+<!-- AUTH CONTAINER -->
+<div id="authContainer" style="display:none;">
+
+  <!-- LOGIN -->
+  <div class="auth-box" id="loginBox">
+    <div class="auth-logo"><div class="auth-logo-icon"><img src="logo.jpeg" alt="MediTrack" style="width:100%;height:100%;border-radius:8px;object-fit:cover;"></div><h1>Medi<span>Track</span></h1></div>
+    <div class="auth-title">Welcome back</div>
+    <div class="auth-subtitle">Sign in to your inventory dashboard</div>
+    <div class="form-group"><label>Email Address</label><input type="email" class="form-control" id="loginEmail" placeholder="admin@clinic.com" autocomplete="email"></div>
+    <div class="form-group"><label>Password</label><input type="password" class="form-control" id="loginPassword" placeholder="••••••••" autocomplete="current-password"></div>
+    <button class="btn btn-primary" onclick="handleLogin()">Sign In →</button>
+    <div style="text-align:center;margin-top:16px;color:var(--text-muted);font-size:12px;">─── or continue with ───</div>
+    <button class="btn btn-secondary" style="width:100%;margin-top:10px;" onclick="handleGoogleSignIn()"><i class="fab fa-google"></i> Sign In with Google</button>
+    <div class="auth-switch">Don't have an account? <a onclick="showSignup()">Create Account</a></div>
+  </div>
+
+  <!-- SIGNUP -->
+  <div class="auth-box" id="signupBox" style="display:none;">
+    <div class="auth-logo"><div class="auth-logo-icon"><img src="logo.jpeg" alt="MediTrack" style="width:100%;height:100%;border-radius:8px;object-fit:cover;"></div><h1>Medi<span>Track</span></h1></div>
+    <div class="auth-title">Create Account</div>
+    <div class="auth-subtitle">Set up your medical inventory system</div>
+    <div class="form-grid" style="grid-template-columns:1fr 1fr;gap:12px;">
+      <div class="form-group"><label>First Name</label><input type="text" class="form-control" id="signupFirstName" placeholder="Dr. Sarah"></div>
+      <div class="form-group"><label>Role</label><select class="form-control" id="signupRole"><option>Admin</option><option>Pharmacist</option><option>Staff</option></select></div>
+    </div>
+    <div class="form-group"><label>Email Address</label><input type="email" class="form-control" id="signupEmail" placeholder="admin@clinic.com"></div>
+    <div class="form-group"><label>Password</label><input type="password" class="form-control" id="signupPassword" placeholder="Minimum 6 characters"></div>
+    <button class="btn btn-primary" onclick="handleSignup()">Create Account →</button>
+    <div style="text-align:center;margin-top:16px;color:var(--text-muted);font-size:12px;">─── or continue with ───</div>
+    <button class="btn btn-secondary" style="width:100%;margin-top:10px;" onclick="handleGoogleSignIn()"><i class="fab fa-google"></i> Sign Up with Google</button>
+    <div class="auth-switch">Already have an account? <a onclick="showLogin()">Sign In</a></div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="appContainer">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-icon"><img src="logo.jpeg" alt="MediTrack" style="width:100%;height:100%;border-radius:6px;object-fit:cover;"></div>
+      <h2>Medi<span>Track</span></h2>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Main</div>
+      <div class="nav-item active" onclick="showPage('dashboard',this)" data-page="dashboard"><span class="nav-icon"><i class="fas fa-chart-line"></i></span> Dashboard</div>
+      <div class="nav-item" onclick="showPage('addMedicine',this)" data-page="addMedicine"><span class="nav-icon"><i class="fas fa-plus-circle"></i></span> Add Medicine</div>
+      <div class="nav-item" onclick="showPage('inventory',this)" data-page="inventory"><span class="nav-icon"><i class="fas fa-boxes"></i></span> Inventory</div>
+      <div class="nav-section-label">Tracking</div>
+      <div class="nav-item" onclick="showPage('expiryTracker',this)" data-page="expiryTracker"><span class="nav-icon"><i class="fas fa-clock"></i></span> Expiry Tracker <span class="nav-badge" id="expiryBadge" style="display:none;"></span></div>
+      <div class="nav-item" onclick="showPage('reports',this)" data-page="reports"><span class="nav-icon"><i class="fas fa-chart-bar"></i></span> Reports</div>
+      <div class="nav-section-label">System</div>
+      <div class="nav-item" onclick="showPage('settings',this)" data-page="settings"><span class="nav-icon"><i class="fas fa-cog"></i></span> Settings</div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <div class="sidebar-user-avatar" id="userAvatar">A</div>
+        <div class="sidebar-user-info">
+          <div class="sidebar-user-name" id="userDisplayName">Admin User</div>
+          <div class="sidebar-user-role" id="userRoleDisplay">Administrator</div>
+        </div>
+      </div>
+      <div class="nav-item" onclick="handleLogout()" style="color:var(--accent-red)"><span class="nav-icon"><i class="fas fa-sign-out-alt"></i></span> Logout</div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="mobile-menu-btn" onclick="event.stopPropagation();toggleMobileSidebar()"><i class="fas fa-bars"></i></button>
+        <div class="topbar-title" id="topbarTitle">Dashboard</div>
+      </div>
+      <div class="topbar-right">
+        <div class="topbar-search">
+          <i class="fas fa-search"></i>
+          <input type="text" placeholder="Search medicines..." id="globalSearch" oninput="handleGlobalSearch(this.value)">
+        </div>
+        <div class="notif-btn" onclick="toggleNotifPanel()" title="Notifications">
+          <i class="fas fa-bell"></i>
+          <div class="notif-dot" id="notifDot"></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- PAGE: DASHBOARD -->
+    <section class="page-section active" id="page-dashboard">
+      <div class="page-header">
+        <div class="page-header-left"><h2>Overview</h2><p>Real-time medicine inventory status</p></div>
+        <button class="btn btn-secondary btn-sm" onclick="refreshData()"><i class="fas fa-sync-alt"></i> Refresh</button>
+      </div>
+      <div class="demo-banner" id="demoBanner" style="display:none;"><i class="fas fa-bolt"></i> <strong>Demo Mode:</strong> You're viewing sample data. Connect Firebase to persist your inventory.</div>
+      <div id="alertBanner"></div>
+      <div class="stats-grid">
+        <div class="stat-card stat-cyan"><div class="stat-card-icon"><i class="fas fa-pills"></i></div><div class="stat-card-value" id="statTotal">0</div><div class="stat-card-label">Total Medicines</div></div>
+        <div class="stat-card stat-green"><div class="stat-card-icon"><i class="fas fa-boxes"></i></div><div class="stat-card-value" id="statStock">0</div><div class="stat-card-label">Total Stock Units</div></div>
+        <div class="stat-card stat-red"><div class="stat-card-icon"><i class="fas fa-exclamation-triangle"></i></div><div class="stat-card-value" id="statExpired">0</div><div class="stat-card-label">Expired</div></div>
+        <div class="stat-card stat-amber"><div class="stat-card-icon"><i class="fas fa-clock"></i></div><div class="stat-card-value" id="statNearExpiry">0</div><div class="stat-card-label">Near Expiry</div></div>
+        <div class="stat-card stat-purple"><div class="stat-card-icon"><i class="fas fa-chart-line"></i></div><div class="stat-card-value" id="statLowStock">0</div><div class="stat-card-label">Low Stock</div></div>
+      </div>
+      <div class="charts-grid">
+        <div class="chart-card"><div class="chart-card-header"><div><div class="chart-card-title">Category Distribution</div><div class="chart-card-subtitle">Medicines by category</div></div></div><div class="chart-wrapper"><canvas id="categoryChart"></canvas></div></div>
+        <div class="chart-card"><div class="chart-card-header"><div><div class="chart-card-title">Expiry Status</div><div class="chart-card-subtitle">Current inventory health</div></div></div><div class="chart-wrapper"><canvas id="expiryChart"></canvas></div></div>
+        <div class="chart-card" style="grid-column:1/-1"><div class="chart-card-header"><div><div class="chart-card-title">Stock Levels</div><div class="chart-card-subtitle">Top medicines by quantity</div></div></div><div class="chart-wrapper" style="height:260px"><canvas id="stockChart"></canvas></div></div>
+      </div>
+      <div class="table-card">
+        <div class="table-toolbar"><span style="font-family:var(--font-display);font-weight:700">Recent Additions</span><button class="btn btn-secondary btn-sm" onclick="showPage('inventory',document.querySelector('[data-page=inventory]'))">View All →</button></div>
+        <div class="table-wrapper"><table><thead><tr><th>Medicine</th><th>Batch</th><th>Category</th><th>Qty</th><th>Expiry</th><th>Status</th></tr></thead><tbody id="recentMedicinesTable"><tr><td colspan="6"><div class="empty-state"><div class="empty-state-icon"><i class="fas fa-inbox"></i></div><div class="empty-state-title">No medicines yet</div></div></td></tr></tbody></table></div>
+      </div>
+      <div class="activity-log" id="activityLog" style="display:none;">
+        <div class="activity-log-title"><i class="fas fa-history"></i> Recent Activity</div>
+        <div id="activityLogContent"></div>
+      </div>
+    </section>
+
+    <!-- PAGE: ADD MEDICINE -->
+    <section class="page-section" id="page-addMedicine">
+      <div class="page-header"><div class="page-header-left"><h2>Add Medicine</h2><p>Register a new medicine to your inventory</p></div></div>
+      <div class="form-card">
+        <form id="medicineForm" onsubmit="handleAddMedicine(event)">
+          <div class="form-section-title"><i class="fas fa-info-circle"></i> Basic Information</div>
+          <div class="form-grid">
+            <div class="form-group"><label>Medicine Name *</label><input type="text" class="form-control" id="fMedicineName" placeholder="e.g. Paracetamol 500mg" required></div>
+            <div class="form-group"><label>Medicine ID *</label><input type="text" class="form-control" id="fMedicineId" placeholder="e.g. MED-001" required></div>
+            <div class="form-group"><label>Batch Number *</label><input type="text" class="form-control" id="fBatchNumber" placeholder="e.g. BATCH-2024-A" required></div>
+            <div class="form-group"><label>Company Name *</label><input type="text" class="form-control" id="fCompanyName" placeholder="e.g. Sun Pharma" required></div>
+            <div class="form-group"><label>Category *</label><select class="form-control" id="fCategory" required><option value="">Select Category</option><option>Antibiotic</option><option>Analgesic</option><option>Antiviral</option><option>Antifungal</option><option>Antacid</option><option>Antipyretic</option><option>Antiseptic</option><option>Cardiovascular</option><option>Diabetes</option><option>Vitamin &amp; Supplement</option><option>Antihistamine</option><option>Sedative</option><option>Other</option></select></div>
+            <div class="form-group"><label>Supplier Name</label><input type="text" class="form-control" id="fSupplierName" placeholder="e.g. MedDistrib Ltd"></div>
+          </div>
+          <div class="form-section-title"><i class="fas fa-box"></i> Stock &amp; Pricing</div>
+          <div class="form-grid">
+            <div class="form-group"><label>Quantity (Units) *</label><input type="number" class="form-control" id="fQuantity" placeholder="0" min="0" required></div>
+            <div class="form-group"><label>Price per Unit (₹)</label><input type="number" class="form-control" id="fPrice" placeholder="0.00" min="0" step="0.01"></div>
+            <div class="form-group"><label>Storage Location</label><input type="text" class="form-control" id="fStorageLocation" placeholder="e.g. Rack A, Shelf 2"></div>
+          </div>
+          <div class="form-section-title"><i class="fas fa-calendar-alt"></i> Dates</div>
+          <div class="form-grid">
+            <div class="form-group"><label>Manufacturing Date *</label><input type="date" class="form-control" id="fManufacturingDate" required></div>
+            <div class="form-group"><label>Packaging Date</label><input type="date" class="form-control" id="fPackagingDate"></div>
+            <div class="form-group"><label>Expiry Date *</label><input type="date" class="form-control" id="fExpiryDate" required></div>
+          </div>
+          <div class="form-section-title"><i class="fas fa-sticky-note"></i> Notes</div>
+          <div class="form-group"><label>Notes / Description</label><textarea class="form-control" id="fNotes" placeholder="Any additional information..."></textarea></div>
+          <div class="form-actions">
+            <button type="button" class="btn btn-secondary" onclick="resetMedicineForm()"><i class="fas fa-undo"></i> Reset</button>
+            <button type="submit" class="btn btn-primary" id="submitMedicineBtn"><i class="fas fa-pills"></i> Add Medicine</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- PAGE: INVENTORY -->
+    <section class="page-section" id="page-inventory">
+      <div class="page-header"><div class="page-header-left"><h2>Inventory</h2><p>Manage your complete medicine stock</p></div><button class="btn btn-primary btn-sm" onclick="showPage('addMedicine',document.querySelector('[data-page=addMedicine]'))"><i class="fas fa-plus"></i> Add Medicine</button></div>
+      <div class="table-card">
+        <div class="table-toolbar">
+          <div class="search-input-wrap"><span>🔍</span><input type="text" placeholder="Search by name, batch, company..." id="inventorySearch" oninput="filterInventory()"></div>
+          <select class="filter-select" id="categoryFilter" onchange="filterInventory()"><option value="">All Categories</option><option>Antibiotic</option><option>Analgesic</option><option>Antiviral</option><option>Antifungal</option><option>Antacid</option><option>Antipyretic</option><option>Antiseptic</option><option>Cardiovascular</option><option>Diabetes</option><option>Vitamin &amp; Supplement</option><option>Antihistamine</option><option>Sedative</option><option>Other</option></select>
+          <select class="filter-select" id="statusFilter" onchange="filterInventory()"><option value="">All Status</option><option>Safe</option><option>Near Expiry</option><option>Expired</option><option>Low Stock</option></select>
+          <button class="btn btn-secondary btn-sm" onclick="exportToCSV()">⬇ Export CSV</button>
+        </div>
+        <div class="table-wrapper"><table><thead><tr><th onclick="sortTable('medicineName')">Medicine ↕</th><th>Medicine ID</th><th onclick="sortTable('batchNumber')">Batch ↕</th><th onclick="sortTable('category')">Category ↕</th><th onclick="sortTable('quantity')">Qty ↕</th><th>Price</th><th onclick="sortTable('packagingDate')">Packaged ↕</th><th onclick="sortTable('expiryDate')">Expires ↕</th><th>Status</th><th>Actions</th></tr></thead><tbody id="inventoryTableBody"></tbody></table></div>
+        <div class="pagination"><div class="pagination-info" id="paginationInfo">Showing 0 results</div><div class="pagination-btns" id="paginationBtns"></div></div>
+      </div>
+    </section>
+
+    <!-- PAGE: EXPIRY TRACKER -->
+    <section class="page-section" id="page-expiryTracker">
+      <div class="page-header"><div class="page-header-left"><h2>Expiry Tracker</h2><p>Monitor medicine expiry dates and alerts</p></div></div>
+      <div class="expiry-filter-tabs">
+        <button class="expiry-tab active-all" onclick="filterExpiry('all',this)">🔵 All</button>
+        <button class="expiry-tab" onclick="filterExpiry('expired',this)">🔴 Expired</button>
+        <button class="expiry-tab" onclick="filterExpiry('warning',this)">🟡 Near Expiry (30 days)</button>
+        <button class="expiry-tab" onclick="filterExpiry('safe',this)">🟢 Safe</button>
+      </div>
+      <div class="expiry-cards-grid" id="expiryCardsGrid"></div>
+    </section>
+
+    <!-- PAGE: REPORTS -->
+    <section class="page-section" id="page-reports">
+      <div class="page-header"><div class="page-header-left"><h2>Reports</h2><p>Export and print inventory reports</p></div></div>
+      <div class="report-btns-grid">
+        <div class="report-btn-card" onclick="exportPDF()"><div class="report-btn-icon">📄</div><div class="report-btn-title">Export PDF</div><div class="report-btn-desc">Complete inventory report as PDF</div></div>
+        <div class="report-btn-card" onclick="exportToCSV()"><div class="report-btn-icon">📊</div><div class="report-btn-title">Export CSV</div><div class="report-btn-desc">Download data as spreadsheet</div></div>
+        <div class="report-btn-card" onclick="printInventory()"><div class="report-btn-icon">🖨️</div><div class="report-btn-title">Print Report</div><div class="report-btn-desc">Print current inventory</div></div>
+        <div class="report-btn-card" onclick="exportExpiryReport()"><div class="report-btn-icon">⏰</div><div class="report-btn-title">Expiry Report</div><div class="report-btn-desc">PDF of expiring medicines</div></div>
+      </div>
+      <div class="table-card">
+        <div class="table-toolbar"><span style="font-family:var(--font-display);font-weight:700">Full Inventory Report</span></div>
+        <div class="table-wrapper"><table id="reportTable"><thead><tr><th>Medicine</th><th>ID</th><th>Batch</th><th>Company</th><th>Category</th><th>Qty</th><th>Price</th><th>Packaging Date</th><th>Expiry Date</th><th>Status</th></tr></thead><tbody id="reportTableBody"></tbody></table></div>
+      </div>
+    </section>
+
+    <!-- PAGE: SETTINGS -->
+    <section class="page-section" id="page-settings">
+      <div class="page-header"><div class="page-header-left"><h2>Settings</h2><p>Configure system preferences</p></div></div>
+      <div class="settings-card">
+        <div class="settings-card-title">🔔 Notification Settings</div>
+        <div class="settings-row"><div><div class="settings-label">Expiry Alerts</div><div class="settings-desc">Get notified when medicines are about to expire</div></div><label class="toggle"><input type="checkbox" checked id="toggleExpiry"><span class="toggle-slider"></span></label></div>
+        <div class="settings-row"><div><div class="settings-label">Low Stock Alerts</div><div class="settings-desc">Get notified when stock falls below threshold</div></div><label class="toggle"><input type="checkbox" checked id="toggleLowStock"><span class="toggle-slider"></span></label></div>
+        <div class="settings-row"><div><div class="settings-label">Toast Notifications</div><div class="settings-desc">Show popup notifications for actions</div></div><label class="toggle"><input type="checkbox" checked id="toggleToast"><span class="toggle-slider"></span></label></div>
+      </div>
+      <div class="settings-card">
+        <div class="settings-card-title">📦 Stock Settings</div>
+        <div class="settings-row"><div><div class="settings-label">Low Stock Threshold</div><div class="settings-desc">Alert when quantity falls below this value</div></div><input type="number" class="form-control" style="width:80px" value="10" min="1" id="lowStockThreshold"></div>
+        <div class="settings-row"><div><div class="settings-label">Near Expiry Days</div><div class="settings-desc">Alert when medicine expires within these days</div></div><input type="number" class="form-control" style="width:80px" value="30" min="1" id="nearExpiryDays"></div>
+      </div>
+      
+    </section>
+
+  </main>
+</div>
+
+<!-- NOTIFICATIONS PANEL -->
+<div class="notif-panel" id="notifPanel">
+  <div class="notif-panel-header"><div class="notif-panel-title">🔔 Notifications</div><div style="cursor:pointer;color:var(--text-muted);font-size:14px" onclick="toggleNotifPanel()">✕ Close</div></div>
+  <div class="notif-list" id="notifList"><div class="empty-state" style="padding:40px 20px"><div class="empty-state-icon">🔔</div><div class="empty-state-title">No notifications</div></div></div>
+</div>
+
+<!-- EDIT MODAL -->
+<div class="modal-overlay" id="editModal">
+  <div class="modal-box">
+    <div class="modal-header"><div class="modal-title">✏️ Edit Medicine</div><div class="modal-close" onclick="closeModal('editModal')">✕</div></div>
+    <form id="editMedicineForm" onsubmit="handleEditMedicine(event)">
+      <input type="hidden" id="editDocId">
+      <div class="form-grid">
+        <div class="form-group"><label>Medicine Name *</label><input type="text" class="form-control" id="eMedicineName" required></div>
+        <div class="form-group"><label>Medicine ID</label><input type="text" class="form-control" id="eMedicineId"></div>
+        <div class="form-group"><label>Batch Number</label><input type="text" class="form-control" id="eBatchNumber"></div>
+        <div class="form-group"><label>Company Name</label><input type="text" class="form-control" id="eCompanyName"></div>
+        <div class="form-group"><label>Category</label><select class="form-control" id="eCategory"><option>Antibiotic</option><option>Analgesic</option><option>Antiviral</option><option>Antifungal</option><option>Antacid</option><option>Antipyretic</option><option>Antiseptic</option><option>Cardiovascular</option><option>Diabetes</option><option>Vitamin &amp; Supplement</option><option>Antihistamine</option><option>Sedative</option><option>Other</option></select></div>
+        <div class="form-group"><label>Quantity</label><input type="number" class="form-control" id="eQuantity" min="0"></div>
+        <div class="form-group"><label>Price (₹)</label><input type="number" class="form-control" id="ePrice" min="0" step="0.01"></div>
+        <div class="form-group"><label>Supplier Name</label><input type="text" class="form-control" id="eSupplierName"></div>
+        <div class="form-group"><label>Storage Location</label><input type="text" class="form-control" id="eStorageLocation"></div>
+        <div class="form-group"><label>Manufacturing Date</label><input type="date" class="form-control" id="eManufacturingDate"></div>
+        <div class="form-group"><label>Packaging Date</label><input type="date" class="form-control" id="ePackagingDate"></div>
+        <div class="form-group"><label>Expiry Date *</label><input type="date" class="form-control" id="eExpiryDate" required></div>
+      </div>
+      <div class="form-group"><label>Notes</label><textarea class="form-control" id="eNotes"></textarea></div>
+      <div class="form-actions"><button type="button" class="btn btn-secondary" onclick="closeModal('editModal')">Cancel</button><button type="submit" class="btn btn-primary">💾 Save Changes</button></div>
+    </form>
+  </div>
+</div>
+
+<!-- DELETE MODAL -->
+<div class="modal-overlay" id="deleteModal">
+  <div class="modal-box" style="max-width:420px">
+    <div class="modal-header"><div class="modal-title">🗑️ Delete Medicine</div><div class="modal-close" onclick="closeModal('deleteModal')">✕</div></div>
+    <p style="color:var(--text-secondary);margin-bottom:20px">Are you sure you want to delete <strong id="deleteModalName" style="color:var(--text-primary)"></strong>? This cannot be undone.</p>
+    <div class="form-actions"><button class="btn btn-secondary" onclick="closeModal('deleteModal')">Cancel</button><button class="btn btn-danger" onclick="confirmDelete()">🗑️ Delete</button></div>
+  </div>
+</div>
+
+<!-- QR MODAL -->
+<div class="modal-overlay" id="qrModal">
+  <div class="modal-box" style="max-width:360px;text-align:center">
+    <div class="modal-header"><div class="modal-title">📱 QR Code</div><div class="modal-close" onclick="closeModal('qrModal')">✕</div></div>
+    <div id="qrMedicineName" style="font-weight:700;margin-bottom:14px"></div>
+    <div id="qrContainer"></div>
+    <p style="color:var(--text-muted);font-size:12px;margin-top:14px">Scan to view medicine details</p>
+    <button class="btn btn-secondary btn-sm" style="margin-top:12px" onclick="closeModal('qrModal')">Close</button>
+  </div>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div id="toastContainer"></div>
+
+<script type="module" src="js/firebase-config.js"></script>
+<script type="module" src="js/app.js"></script>
+
+</body>
+</html>
